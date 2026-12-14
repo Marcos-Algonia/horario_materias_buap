@@ -4,7 +4,7 @@
 import streamlit as st
 import pandas as pd
 
-# Importamos el motor pesado desde nuestra sala de máquinas
+
 from utils import (
     cargar_materias, 
     agregar_columnas_temporales, 
@@ -15,7 +15,7 @@ from utils import (
 
 # --- CONFIGURACIÓN BÁSICA ---
 st.set_page_config(page_title="Mi Horario", layout="wide", initial_sidebar_state="collapsed")
-st.title("⚙️ Krea-t tu horario")
+st.title("Krea-t tu horario")
 
 # --- CARGA POR COLEGIO---
 mapa_colegios = {
@@ -26,7 +26,7 @@ mapa_colegios = {
 }
 
 colegio_elegido = st.selectbox(
-    "🎓 Selecciona tu licenciatura para cargar el catálogo correspondiente:", 
+    "Selecciona tu licenciatura para cargar el catálogo correspondiente:", 
     list(mapa_colegios.keys())
 )
 
@@ -41,11 +41,11 @@ try:
     df = load_data(archivo_objetivo)
     st.success(f"Catálogo de {colegio_elegido} cargado exitosamente.")
 except FileNotFoundError:
-    st.error(f"⚠️ Aún no se ha subido el archivo {archivo_objetivo} al servidor.")
+    st.error(f"Aún no se ha subido el archivo {archivo_objetivo} al servidor.")
     st.stop()
 
 # --- LAS PESTAÑAS ---
-tab_manual, tab_algoritmo = st.tabs(["🛠️ MANUAL", "🤖 Generador Automático"])
+tab_manual, tab_algoritmo = st.tabs(["MANUAL", "Generador Automático"])
 
 # ==========================================
 # PESTAÑA 1: MODO MANUAL
@@ -55,7 +55,7 @@ with tab_manual:
     col1, col2 = st.columns([1, 2])
 
     with col1:
-        st.subheader("🔍 Catálogo")
+        st.subheader("Catálogo")
         busqueda = st.text_input("Buscar materia por nombre:")
         if busqueda:
             resultados = df[df['Materia'].str.contains(busqueda, case=False, na=False)].copy()
@@ -66,8 +66,8 @@ with tab_manual:
                 st.dataframe(resultados[['NRC', 'Materia', 'Dias', 'Horario', 'Profesor']], hide_index=True, use_container_width=True)
 
     with col2:
-        st.subheader("🗓️ Horario Interperiodo")
-        nrc_texto = st.text_input("📚 Ingresa tus NRCs (separados por comas):", "40568")
+        st.subheader("Horario Interperiodo")
+        nrc_texto = st.text_input("Ingresa tus NRCs (separados por comas):", "40568")
         mis_nrcs = [int(nrc.strip()) for nrc in nrc_texto.split(",") if nrc.strip().isdigit()]
 
         if len(mis_nrcs) > 0:
@@ -80,11 +80,11 @@ with tab_manual:
                 empalmes = detectar_empalmes(mi_horario)
                 
                 if empalmes:
-                    st.error("🚨 **¡EMPALME DETECTADO!**")
+                    st.error("**¡EMPALME DETECTADO!**")
                     for e in empalmes:
                         st.write("- " + e)
                 else:
-                    st.success("✅ No se detectaron empalmes.")
+                    st.success("No se detectaron empalmes.")
                     # El arquitecto visual dibuja la gráfica
                     fig = construir_figura(mi_horario)
                     st.plotly_chart(fig, use_container_width=True, theme=None)
@@ -103,7 +103,7 @@ with tab_algoritmo:
     with colA:
         limite_horas = st.slider("Máximo de horas libres toleradas por semana:", 0, 20, 4)
     with colB:
-        hora_despertador = st.slider("🕰️ No quiero clases antes de las:", 7, 16, 7, format="%d:00 hrs")
+        hora_despertador = st.slider("No quiero clases antes de las:", 7, 16, 7, format="%d:00 hrs")
 
     if st.button("Generar Horario Óptimo"):
         if len(materias_deseadas) > 0:
@@ -121,10 +121,10 @@ with tab_algoritmo:
                     st.success(f"¡Se encontraron {len(horarios_generados)} horarios viables sin empalmes!")
                     
                     mejor_horario = horarios_generados[0]
-                    st.markdown("### 🏆 Opción Óptima")
+                    st.markdown("### Opción Óptima")
                     st.write(f"**Horas libres a la semana:** {mejor_horario['horas_muertas']} hrs")
                     
-                    st.markdown("#### 📚 Detalle de Inscripción:")
+                    st.markdown("#### Detalle de Inscripción:")
                     
                     # Preparamos el dataframe ganador para extraer los datos y graficar
                     df_ganador = mejor_horario['df']
@@ -134,7 +134,7 @@ with tab_algoritmo:
                     
                     # Imprimimos una lista elegante con la información
                     for _, fila in info_clases.iterrows():
-                        st.write(f"- **{fila['Materia']}** (NRC: {fila['NRC']}) 👨‍🏫 **Profesor:** {fila['Profesor']}")
+                        st.write(f"- **{fila['Materia']}** (NRC: {fila['NRC']}) **Profesor:** {fila['Profesor']}")
                     
                     st.markdown("---")
                     
