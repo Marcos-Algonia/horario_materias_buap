@@ -1,6 +1,5 @@
 """
-utils.py — El Cimiento y Motor del Sistema
-Fase 1: Sanitización de Datos y Matemáticas Temporales
+
 """
 import re
 import pandas as pd
@@ -13,7 +12,7 @@ from itertools import product
 # ==========================================
 
 def _parse_hora(s: str) -> str:
-    """Convierte horas con 'a.m./p.m.' a formato militar 24h ('HH:MM:SS')"""
+    
     s = str(s).strip()
     
     if re.match(r'^\d{1,2}:\d{2}:\d{2}$', s):
@@ -81,7 +80,7 @@ def hms_a_decimal(hms_str: str) -> float:
     """Convierte '09:30:00' a 9.5 para poder graficarlo"""
     h, m, s = map(int, str(hms_str).split(":"))
     decimal = h + (m / 60.0) + (s / 3600.0)
-    # Redondeo fino para evitar "huecos" visuales en las gráficas 
+    
     if abs(decimal - round(decimal)) < 0.05:
         return round(decimal)
     return decimal
@@ -135,22 +134,21 @@ def generar_horarios_optimos(df: pd.DataFrame, materias_deseadas: list, limite_h
     if "start_dec" not in df.columns:
         df = agregar_columnas_temporales(df)
 
-    # 🛡️ FILTRO MAESTRO: La Lista Negra de Madrugadas
-    # 1. Detectamos a los culpables: NRCs que tengan al menos 1 día de clases antes de tu hora
+   
     nrcs_prohibidos = df[df["start_dec"] < hora_minima]["NRC"].unique()
     
-    # 2. Limpiamos la base: Nos quedamos solo con los NRCs que NO están en la lista prohibida
+   
     df_filtrado = df[~df["NRC"].isin(nrcs_prohibidos)].copy()
 
     grupos_nrcs = []
     for materia in materias_deseadas:
-        # Ahora buscamos las materias dentro de la base purificada
+      
         nrcs = df_filtrado[df_filtrado["Materia"] == materia]["NRC"].unique().tolist()
         if not nrcs:
             return None, f"No se encontraron opciones para '{materia}' que respeten tu hora de entrada (después de las {int(hora_minima)}:00)."
         grupos_nrcs.append(nrcs)
 
-    # Seguro de vida termodinámico
+   
     total_combos = 1
     for grupo in grupos_nrcs:
         total_combos *= len(grupo)
@@ -182,7 +180,7 @@ def generar_horarios_optimos(df: pd.DataFrame, materias_deseadas: list, limite_h
 # ==========================================
 
 def construir_figura(df: pd.DataFrame) -> go.Figure:
-    """Dibuja el horario con programación defensiva para las columnas."""
+    "
     colors = px.colors.qualitative.Plotly
     materia_to_color = {materia: colors[i % len(colors)] for i, materia in enumerate(df["Materia"].unique())}
     
